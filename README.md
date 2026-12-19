@@ -1,33 +1,83 @@
 # Geist Mono NF
 
-Một family duy nhất cho tiếng Việt, tiếng Nhật và icon Nerd Fonts. Không cần chọn biến thể khi build.
+A patched Geist Mono family for terminals, editors, and the web. All 18 styles include Vietnamese, Japanese, and Nerd Fonts icons.
 
-Cả kiểu đứng và nghiêng dùng trục `wght` tăng 50 so với Geist Mono gốc, tối đa 900. Regular là 450, Medium 550 và Bold 750. Black và Black Italic giữ nguyên bản tĩnh 900. Giữ tên kiểu và cờ Bold/Italic. Icon và chữ Nhật giữ nguyên độ đậm. Test dùng bản nội suy tương ứng làm mốc so sánh.
+**[⬇️ Releases](https://github.com/nh4tpm/geist-mono-nf/releases/latest)** · [Desktop](#desktop) · [Web](#web) · [Build](#build) · [Verify](#verify)
 
-Để chừa chỗ cho dấu tiếng Việt in hoa, ascent của cả 18 kiểu là 1160 trên 1000 đơn vị/em. Descent và khoảng cách bổ sung giữa dòng giữ nguyên, nên chiều cao dòng tăng khoảng 12%. Test yêu cầu tối thiểu 70 đơn vị trống trên các chữ hoa U+1EA0–U+1EF8 và kiểm tra hai vạch Powerline U+E0B0, U+E0B2 phủ chiều cao dòng.
+## 📦 Install
 
-Cần Python 3.10+, venv và curl. Chạy từ thư mục dự án.
+Choose an archive from Releases or build both locally.
+
+| Archive | Contents |
+| --- | --- |
+| `GeistMonoNF-<version>.zip` | 9 weights in upright and italic TTF |
+| `GeistMonoNF-<version>-web.zip` | WOFF2 files and a ready-to-use stylesheet |
+
+### Desktop
+
+Extract the desktop ZIP, install the TTF files, and select **Geist Mono NF** in your terminal or editor. On macOS, use Font Book to replace any older copies.
+
+To check alignment, paste this line into your terminal. Each section should span six cells.
+
+```text
+|ABCDEF|Tiếng!|日本語|ｱｲｳｴｵｶ|ẮẴẤẪẾỄ|
+```
+
+### Web
+
+Extract the web ZIP into `/fonts/geist-mono-nf/` under your site's public directory. Keep the stylesheet and WOFF2 files together.
+
+```html
+<link rel="stylesheet" href="/fonts/geist-mono-nf/geist-mono-nf.css">
+<style>
+  pre, code, kbd {
+    font-family: "Geist Mono NF", monospace;
+  }
+</style>
+```
+
+Use standard CSS weights from 100 to 900. The stylesheet uses `unicode-range` so browsers can load Japanese and icon files only when needed.
+
+<a id="build"></a>
+
+## 🛠️ Build
+
+Requires Python 3.10+, `venv`, and `curl`. Run from the repository root.
 
 ```sh
 ./build.sh
 ```
 
-Mỗi lần chạy sẽ hỏi GitHub bản stable mới nhất của [Geist](https://github.com/vercel/geist-font/releases) và [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/releases). ZIP nguồn được cache theo tag trong .cache. Để chọn phiên bản và kiểm tra lại bản phát hành chạy
+The script checks GitHub for the latest stable Geist and Nerd Fonts releases, caches downloads in `.cache/`, and writes both ZIPs and their SHA-256 checksums to `dist/`.
+
+To pin versions, pass either or both tags.
 
 ```sh
 ./build.sh --geist v1.10.0 --nerd v3.5.1
+```
+
+[GitHub Actions](.github/workflows/release.yml) runs every Monday at 03:17 UTC or on demand. It verifies both archives before publishing a release for a new version pair.
+
+### Verify
+
+The verifier finds the matching web ZIP beside the desktop ZIP. Replace the example filename with your build.
+
+```sh
 (cd dist && shasum -a 256 -c *.sha256)
 .venv/bin/python verify_release.py dist/GeistMonoNF-v1.10.0-nf-v3.5.1.zip
 ```
 
-Giải nén ZIP trong dist, chọn 18 TTF trong Font Book và cài đặt. Chọn **Geist Mono NF** trong terminal. Khi nâng cấp, thay bản NF cũ để tránh trùng tên. Chỉ hỗ trợ TTF tĩnh. Icon từ Symbols Nerd Font Mono có độ rộng một ô, dùng cùng nét cho mọi weight. Ký tự gốc và Nerd Fonts được ưu tiên khi trùng mã.
+Checks cover glyph outlines, character widths, Vietnamese accent clearance, Powerline separators, and WOFF2 coverage against the desktop fonts.
 
-Glyph Nhật lấy từ [BIZ UDGothic](https://github.com/google/fonts/tree/6ce172f74aa355ea43eb964fa4a91570a4d3064d/ofl/bizudgothic), cố định phiên bản trong japanese.py. Từ SemiBold trở lên dùng nét Bold, còn lại dùng Regular. Chữ Nhật giữ dáng đứng ở cả kiểu Italic. Kana nửa chiều rộng dùng một ô, kana toàn chiều rộng và kanji dùng hai ô. Phạm vi hỗ trợ là văn bản ngang, không bao gồm mọi chữ Hán hiếm hoặc tính năng dàn trang dọc.
+## 🔤 Font details
 
-Build dừng trước khi xuất ZIP mới nếu test lỗi. Test so sánh ánh xạ Unicode, thứ tự, outline, hinting, metrics của glyph gốc, bảng layout, thông số dòng và style. Kiểm tra icon có nét và nằm trong ô. Nếu upstream đổi cấu trúc ZIP hoặc số style cần rà soát lại script. Kiểm tra hiển thị thực tế trong terminal với
+- **Weight** — Geist outlines use the original weight plus 50, capped at 900. Regular uses 450 and Bold uses 750. CSS still selects them at 400 and 700.
+- **Vietnamese** — Extra space above uppercase accents makes lines about 12% taller than upstream Geist Mono.
+- **Japanese** — Half-width kana occupy one cell. Full-width kana and kanji occupy two. Japanese glyphs stay upright and switch to Bold at SemiBold. Coverage targets horizontal text and excludes some rare kanji.
+- **Icons** — Each icon occupies one cell. Original Geist characters take priority when code points overlap.
 
-```sh
-printf '|ABCDEF|日本語|ｱｲｳｴｵｶ|あいう|\nTiếng Việt ẮẰẲẴẶ ẤẦẨẪẬ ẾỀỂỄỆ ỐỒỔỖỘ ệđ 0O 1Il -> != |\uE0B0|\uF120|\U000F0001|\n'
-```
+## 📄 Sources and licenses
 
-Workflow GitHub Actions chạy thủ công hoặc mỗi thứ Hai trên nhánh mặc định. Khi cả hai lượt kiểm tra thành công, workflow tạo GitHub Release nếu chưa có tag tương ứng với cặp phiên bản. Dùng repo riêng tư cho nhu cầu cá nhân. ZIP kèm OFL và LICENSE từ ba gói nguồn.
+[Geist Mono](https://github.com/vercel/geist-font) · [Nerd Fonts Symbols Only](https://github.com/ryanoasis/nerd-fonts) · [BIZ UDGothic at the pinned revision](https://github.com/google/fonts/tree/6ce172f74aa355ea43eb964fa4a91570a4d3064d/ofl/bizudgothic)
+
+Both archives include the upstream license files. Keep them with the fonts when redistributing.

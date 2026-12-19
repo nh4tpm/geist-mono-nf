@@ -1,3 +1,5 @@
+"""Fit BIZ UDGothic glyphs to the Geist Mono terminal grid."""
+
 from functools import lru_cache
 from pathlib import Path
 from fontTools.ttLib import TTFont

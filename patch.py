@@ -1,8 +1,10 @@
-from japanese import asset, combined
+"""Build and verify Geist Mono NF desktop and web releases."""
+
 import argparse
 import hashlib
 import io
 import json
+import re
 import subprocess
 from pathlib import Path
 from zipfile import ZipFile
@@ -13,6 +15,8 @@ from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 
+from japanese import asset, combined
+from web import build as build_web
 
 # Shared baseline across weights. The tallest Vietnamese capitals reach 1088.
 ASCENT = 1160
@@ -29,7 +33,6 @@ def source(repo, pattern, tag):
         meta = cache / (repo.split("/")[-1] + ".json")
         download(f"https://api.github.com/repos/{repo}/releases/latest", meta)
         tag = json.loads(meta.read_bytes())["tag_name"]
-    import re
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
         raise ValueError(tag)
     path = cache / (repo.split("/")[-1] + "-" + tag + ".zip")
@@ -178,9 +181,9 @@ def source_face(archive, entry):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--geist")
-    parser.add_argument("--nerd")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--geist", metavar="TAG", help="Geist release tag (default: latest stable)")
+    parser.add_argument("--nerd", metavar="TAG", help="Nerd Fonts release tag (default: latest stable)")
     args = parser.parse_args()
     gv, geist = source("vercel/geist-font", "geist-font-{}.zip", args.geist)
     nv, nerd = source("ryanoasis/nerd-fonts", "NerdFontsSymbolsOnly.zip", args.nerd)
@@ -213,6 +216,7 @@ def main():
     path.with_suffix(".part").replace(path)
     path.with_suffix(".sha256").write_text(hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name + "\n")
     print(path)
+    build_web(path)
 
 
 if __name__ == "__main__":
