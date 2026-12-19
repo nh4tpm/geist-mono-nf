@@ -1,0 +1,26 @@
+name: Patch Geist Mono
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements.txt
+      - run: python patch.py
+      - run: python verify_release.py dist/*.zip
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=$(basename dist/*.zip .zip)
+          tag=${file#GeistMonoNF-}
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" dist/*.zip dist/*.sha256 --target "$GITHUB_SHA" --title "$file" --notes "18 static TTF styles with Nerd Fonts Mono icons."
+          fi
