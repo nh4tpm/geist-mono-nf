@@ -47,7 +47,7 @@ def source(repo, pattern, tag):
 
 
 def icons(font, donor):
-    width = font["hmtx"][font.getBestCmap()[65]][0]
+    cell = font["hmtx"][font.getBestCmap()[65]][0]
     top, bottom = font["hhea"].ascent, font["hhea"].descent
     shapes = donor.getGlyphSet()
     result = {}
@@ -58,8 +58,12 @@ def icons(font, donor):
         glyph = donor["glyf"][name]
         if not glyph.numberOfContours:
             continue
-        if 0xE0B0 <= cp <= 0xE0BF:
-            glyph.recalcBounds(donor["glyf"])
+        # Kitty can use the space after a private-use icon. Keep separators
+        # and standard Unicode symbols on the original single-cell grid.
+        private = 0xE000 <= cp <= 0xF8FF or 0xF0000 <= cp <= 0x10FFFD
+        wide = private and not 0xE0B0 <= cp <= 0xE0D7
+        width = cell * 3 // 2 if wide else cell
+        glyph.recalcBounds(donor["glyf"])
         w = glyph.xMax - glyph.xMin
         h = glyph.yMax - glyph.yMin
         sx = sy = min(width / max(w, donor["hmtx"][name][0]), (top-bottom) / max(h, 1))
@@ -136,6 +140,10 @@ def verify(raw, data, extra):
     for tag, attrs in [("hhea", "descent lineGap"), ("OS/2", "usWeightClass fsSelection sTypoDescender usWinDescent"), ("post", "isFixedPitch italicAngle")]:
         for attr in attrs.split():
             check(getattr(base[tag], attr) == getattr(out[tag], attr), attr)
+    for cp in (0xF120, 0xF07B, 0xF09B, 0xF013):
+        icon = out["glyf"][cmap[cp]]
+        check(icon.xMax - icon.xMin >= 800 and icon.yMax - icon.yMin >= 650,
+              f"Undersized icon U+{cp:04X}")
     for cp in [0xe0b0, 0xf120, 0xf0001, *map(ord, "Tiếng Việt Ắệđ")]:
         check(cp in cmap, hex(cp))
     for c in "　日本語漢字あいうがアイウ。、Ａ１ｱｲｳ":
@@ -144,6 +152,10 @@ def verify(raw, data, extra):
     for cp, (name, _, metrics) in extra.items():
         check(cmap.get(cp) == name and out["hmtx"][name] == metrics, hex(cp))
         g = out["glyf"][name]
+        if name.startswith("nf"):
+            pua = 0xE000 <= cp <= 0xF8FF or 0xF0000 <= cp <= 0x10FFFD
+            expected = 900 if pua and not 0xE0B0 <= cp <= 0xE0D7 else 600
+            check(metrics[0] == expected, f"Icon advance U+{cp:04X}")
         if cp == 0x3000:
             check(g.numberOfContours == 0, "ideographic space")
             continue

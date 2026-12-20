@@ -74,7 +74,7 @@ Checks cover glyph outlines, character widths, Vietnamese accent clearance, Powe
 - **Weight** — Geist outlines use the original weight plus 50, capped at 900. Regular uses 450 and Bold uses 750. CSS still selects them at 400 and 700.
 - **Vietnamese** — Extra space above uppercase accents makes lines about 12% taller than upstream Geist Mono.
 - **Japanese** — Half-width kana occupy one cell. Full-width kana and kanji occupy two. Japanese glyphs stay upright and switch to Bold at SemiBold. Coverage targets horizontal text and excludes some rare kanji.
-- **Icons** — Each icon occupies one cell. Original Geist characters take priority when code points overlap.
+- **Icons** — Most private-use icons have a 1.5-cell advance. Leave a space after an icon in terminal prompts so Kitty can show it at full size. Adjacent text can cause the terminal to scale it down. Powerline separators and standard Unicode symbols keep a one-cell advance. Original Geist characters take priority when code points overlap.
 
 ## 📄 Sources and licenses
 
